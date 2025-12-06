@@ -54,7 +54,7 @@ pub fn calcula_posfixa(lst: List(PSimbolo)) {
 }
 
 // Auxilixiar da funcao avalia_funcao, utiliza recursao em cauda 
-pub fn calcula_posfixa_aux(lst: List(PSimbolo), pilha: List(Int)) {
+pub fn calcula_posfixa_aux(lst: List(PSimbolo), pilha: List(Int)) -> Result(Int, Erros) {
   case lst {
     [] -> {
       // Quando a lst esta vazia, se a pilha tiver mais de um valor, a expressao é invalida
@@ -176,7 +176,7 @@ pub fn desempilhar_por_precedencia(
   operador_atual: Operador,
   pilha: List(ISimbolo),
   saida: List(PSimbolo),
-) {
+) -> #(List(ISimbolo), List(PSimbolo)) {
   case pilha {
     [IOperador(op), ..resto] ->
       case precedencia(op) >= precedencia(operador_atual) {
@@ -195,7 +195,7 @@ pub fn desempilhar_por_precedencia(
 pub fn desempilha_ate_parenteresis_esquerdo(
   pilha: List(ISimbolo),
   saida: List(PSimbolo),
-) {
+) -> Result(#(List(ISimbolo), List(PSimbolo)), Erros){
   case pilha {
     [] -> Error(ParentesisErrado)
     [IPEsquerdo, ..resto] -> Ok(#(resto, saida))
@@ -230,11 +230,17 @@ pub fn verifica_parentesis(pilha: List(ISimbolo)) -> Bool {
   })
 }
 
+// Testes da verifica_parentesis
 pub fn verifica_parentesis_examples() {
-  check.eq(True, True)
+  let l1 = [IOperador(Multiplicacao), IOperador(Adicao)]
+  let l2 = [IPDireito, ..l1]
+  let l3 = [IPEsquerdo, ..l1]
+  check.eq(verifica_parentesis(l1), False)
+  check.eq(verifica_parentesis(l2), True)
+  check.eq(verifica_parentesis(l3), True)
 }
 
-// Testes
+// Testes da desempilha_operadores
 pub fn desempilha_operadores_examples() {
   check.eq(
     desempilha_operadores(
@@ -245,6 +251,7 @@ pub fn desempilha_operadores_examples() {
   )
 }
 
+// Testes da desempilha_ate_parentesis_esquerdo
 pub fn desempilha_ate_parenteresis_esquerdo_examples() {
   check.eq(
     desempilha_ate_parenteresis_esquerdo(
@@ -298,6 +305,7 @@ pub fn aplica_operacao_examples() {
   check.eq(aplica_operacao(Divisao, dez, 0), Error(DivisaoPorZero))
 }
 
+// Testes de precedencia
 pub fn precedencia_examples() {
   check.eq(precedencia(Multiplicacao), 2)
   check.eq(precedencia(Divisao), 2)
@@ -323,10 +331,14 @@ pub fn desempilhar_por_precedencia_examples() {
   )
 }
 
-
-
+// Testes de calcula_infixa
 pub fn calcula_infixa_examples(){
-  check.eq(calcula_infixa([IOperando(3), IOperador(Adicao), IOperando(5)]), Ok(8))
-  check.eq(calcula_infixa([IOperando(5), IOperador(Multiplicacao), IOperando(3), IOperador(Adicao), IOperando(10)]), Ok(25))
-  check.eq(calcula_infixa([IPEsquerdo, IOperando(10), IOperador(Adicao), IOperando(5), IPDireito, IOperador(Multiplicacao), IOperando(10)]), Ok(150))
+  let l1 = [IOperando(3), IOperador(Adicao), IOperando(5)]
+  let l2 = [IOperando(5), IOperador(Multiplicacao), IOperando(3), IOperador(Adicao), IOperando(10)]
+  let l3 = [IPEsquerdo, IOperando(10), IOperador(Adicao), IOperando(5), IPDireito, IOperador(Multiplicacao), IOperando(10)]
+  let l4 = [IOperando(20), IOperador(Multiplicacao), IPEsquerdo, IOperando(10),IOperador(Adicao), IOperando(20), IPDireito, IOperador(Subtracao), IOperando(10)]
+  check.eq(calcula_infixa(l1), Ok(8))
+  check.eq(calcula_infixa(l2), Ok(25))
+  check.eq(calcula_infixa(l3), Ok(150))
+  check.eq(calcula_infixa(l4), Ok(590))
 }
